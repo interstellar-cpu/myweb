@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人主页 | 机械电子工程专业学生</title>
+  <style>
+    :root {
+      --bg-color: #050814;
+      --bg-elevated: #0e1424;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --accent-gradient: linear-gradient(135deg, #4f8cff, #9b6dff);
+      --text-main: #f5f7ff;
+      --text-muted: #9aa0b5;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --nav-height: 72px;
+      --radius-lg: 18px;
+      --radius-xl: 28px;
+      --shadow-soft: 0 18px 60px rgba(0, 0, 0, 0.6);
+      --shadow-chip: 0 10px 30px rgba(0, 0, 0, 0.7);
+      --blur-glass: 18px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+        sans-serif;
+      background: radial-gradient(circle at top, #192744 0, #050814 55%, #02030a 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .noise-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      opacity: 0.07;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='noStitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6' /%3E%3C/svg%3E");
+      z-index: -1;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* 导航栏 */
+    .navbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(20px);
+      background: linear-gradient(
+        to bottom,
+        rgba(2, 5, 16, 0.9),
+        rgba(2, 5, 16, 0.7),
+        transparent
+      );
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .navbar {
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background-image: conic-gradient(from 210deg, #4f8cff, #9b6dff, #28e0b8, #4f8cff);
+      position: relative;
+      box-shadow: 0 0 30px rgba(79, 140, 255, 0.75);
+    }
+
+    .brand-logo::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 20%, #4f8cff 0, #050814 65%);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(8, 12, 32, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      box-shadow: var(--shadow-chip);
+    }
+
+    .nav-link {
+      padding: 7px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-link::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0 0, rgba(79, 140, 255, 0.5), transparent);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .nav-link span {
+      position: relative;
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--text-main);
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-link:hover::before {
+      opacity: 1;
+    }
+
+    .nav-link--active {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(79, 140, 255, 0.7);
+    }
+
+    .nav-link--active::before {
+      display: none;
+    }
+
+    .nav-cta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #28e0b8;
+      box-shadow: 0 0 16px rgba(40, 224, 184, 0.9);
+    }
+
+    .status-text {
+      color: var(--text-muted);
+    }
+
+    .nav-btn {
+      border-radius: 999px;
+      padding: 7px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(12, 20, 40, 0.95);
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(23, 34, 70, 0.95);
+      border-color: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .nav-btn-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      background: var(--accent-gradient);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    /* 主体布局 */
+    .hero {
+      padding: 40px 0 32px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .hero-main {
+      background: radial-gradient(circle at top left, rgba(79, 140, 255, 0.16), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(155, 109, 255, 0.2), transparent 55%),
+        linear-gradient(145deg, rgba(4, 8, 22, 0.98), rgba(3, 6, 18, 0.96));
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 24px 26px 26px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::before {
+      content: "";
+      position: absolute;
+      width: 380px;
+      height: 380px;
+      border-radius: 100%;
+      background: radial-gradient(circle, rgba(79, 140, 255, 0.3), transparent 70%);
+      top: -160px;
+      right: -140px;
+      opacity: 0.8;
+      filter: blur(4px);
+    }
+
+    .hero-main-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(4, 9, 24, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      backdrop-filter: blur(12px);
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-gradient);
+      box-shadow: 0 0 16px rgba(79, 140, 255, 0.9);
+    }
+
+    .chip-badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(79, 140, 255, 0.18);
+      color: #cdd8ff;
+      border: 1px solid rgba(181, 202, 255, 0.45);
+      font-size: 11px;
+    }
+
+    .hero-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hero-eyebrow {
+      font-size: 13px;
+      color: #c5cbff;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: clamp(30px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-title-gradient {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 14px;
+      max-width: 28rem;
+      color: var(--text-muted);
+    }
+
+    .hero-subtitle strong {
+      color: #e6ebff;
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      border-radius: 999px;
+      padding: 9px 18px;
+      border: none;
+      background-image: var(--accent-gradient);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 16px 32px rgba(79, 140, 255, 0.55);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 22px 45px rgba(79, 140, 255, 0.65);
+    }
+
+    .btn-primary span {
+      font-size: 16px;
+    }
+
+    .btn-ghost {
+      border-radius: 999px;
+      padding: 9px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(6, 10, 26, 0.8);
+      color: var(--text-main);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 22, 48, 0.98);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.7);
+    }
+
+    .btn-ghost-icon {
+      font-size: 15px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .hero-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-meta-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .hero-avatar-card {
+      align-self: stretch;
+      background: rgba(4, 7, 20, 0.9);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 18px 18px 18px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .avatar-banner {
+      position: absolute;
+      inset: -40px -40px auto auto;
+      opacity: 0.16;
+      background: radial-gradient(circle at 10% 0, rgba(79, 140, 255, 0.6), transparent 55%),
+        radial-gradient(circle at 80% 0, rgba(155, 109, 255, 0.6), transparent 60%);
+      transform: translateY(-10px);
+    }
+
+    .avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 30% 10%, #fefefe 0, #d2dbff 40%, #4f8cff 80%);
+      position: relative;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
+
+    .avatar::after {
+      content: "";
+      position: absolute;
+      inset: 12px 9px 9px;
+      border-radius: 20px 20px 18px 18px;
+      background: linear-gradient(145deg, #050814, #13162b);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      mask-image: radial-gradient(circle at 30% 0, transparent 0, transparent 24%, black 26%);
+    }
+
+    .avatar-status {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(5, 11, 32, 0.9);
+      border: 1px solid rgba(181, 202, 255, 0.6);
+      font-size: 10px;
+      color: #d8e2ff;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .avatar-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #28e0b8;
+      box-shadow: 0 0 12px rgba(40, 224, 184, 0.9);
+    }
+
+    .avatar-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .avatar-name {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .avatar-role {
+      font-size: 13px;
+      color: #c4cfff;
+    }
+
+    .avatar-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .avatar-tag {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(13, 18, 40, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .avatar-divider {
+      height: 1px;
+      background: linear-gradient(
+        to right,
+        transparent,
+        rgba(255, 255, 255, 0.16),
+        transparent
+      );
+      margin: 6px 0 8px;
+    }
+
+    .avatar-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar-meta-pill {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(6, 10, 26, 0.92);
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .avatar-meta-icon {
+      font-size: 13px;
+    }
+
+    .avatar-footnote {
+      font-size: 11px;
+      color: rgba(198, 206, 244, 0.9);
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar-footnote strong {
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    /* 项目展示区域 */
+    .section {
+      padding: 4px 0 40px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .section-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .section-eyebrow {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #7e89b8;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(6, 12, 30, 0.9);
+      color: var(--text-muted);
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 32rem;
+    }
+
+    .section-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .filter-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 10, 25, 0.95);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-chip--active {
+      border-color: rgba(79, 140, 255, 0.9);
+      background: rgba(79, 140, 255, 0.18);
+      color: #e0e6ff;
+    }
+
+    .filter-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-gradient);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .project-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 16px 15px 15px;
+      background: radial-gradient(circle at top left, rgba(79, 140, 255, 0.2), transparent 60%),
+        radial-gradient(circle at bottom right, rgba(155, 109, 255, 0.18), transparent 65%),
+        linear-gradient(150deg, rgba(4, 7, 22, 0.98), rgba(4, 6, 20, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+      cursor: default;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(79, 140, 255, 0.65);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.85);
+    }
+
+    .project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: #d4deff;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(5, 10, 26, 0.9);
+      border: 1px solid rgba(181, 202, 255, 0.6);
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .project-badge-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--accent-gradient);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .project-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .project-meta {
+      font-size: 11px;
+      color: #a9b4e5;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .project-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .project-tag {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(8, 12, 32, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+    }
+
+    .project-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    .project-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .project-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(9, 14, 35, 0.95);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .project-spot {
+      position: absolute;
+      inset: auto -40px -60px auto;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, rgba(79, 140, 255, 0.65), transparent 70%);
+      opacity: 0.18;
+    }
+
+    /* 页脚 */
+    footer {
+      padding: 18px 0 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(6, 10, 26, 0.9);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(79, 140, 255, 0.9);
+    }
+
+    /* 响应式 */
+    @media (max-width: 880px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .hero {
+        padding-top: 28px;
+      }
+
+      .hero-avatar-card {
+        order: -1;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .navbar {
+        gap: 12px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero-main {
+        padding: 20px 18px 20px;
+      }
+
+      .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .hero-grid {
+        gap: 18px;
+      }
+
+      .avatar {
+        width: 56px;
+        height: 56px;
+      }
+
+      .projects-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .section-filter-chips {
+        width: 100%;
+      }
+
+      footer {
+        padding-bottom: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="noise-overlay"></div>
+
+    <!-- 导航栏 -->
+    <header class="navbar-wrap">
+      <div class="container">
+        <nav class="navbar">
+          <div class="brand">
+            <div class="brand-logo" aria-hidden="true"></div>
+            <div class="brand-text">
+              <div class="brand-title">我的个人主页</div>
+              <div class="brand-subtitle">机械电子工程 · 创新实践</div>
+            </div>
+          </div>
+
+          <div class="nav-links" aria-label="主导航">
+            <button class="nav-link nav-link--active" onclick="scrollToSection('about')">
+              <span>简介</span>
+            </button>
+            <button class="nav-link" onclick="scrollToSection('projects')">
+              <span>项目展示</span>
+            </button>
+            <button class="nav-link" onclick="scrollToSection('contact')">
+              <span>联系</span>
+            </button>
+          </div>
+
+          <div class="nav-cta">
+            <div class="status-dot" aria-hidden="true"></div>
+            <div class="status-text">持续探索 · 持续进步</div>
+            <button class="nav-btn" onclick="scrollToSection('projects')">
+              <span class="nav-btn-icon">↗</span>
+              查看项目
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section id="about" class="hero">
+        <div class="container">
+          <div class="hero-grid">
+            <!-- 左侧：简介 -->
+            <article class="hero-main">
+              <div class="hero-main-inner">
+                <div class="chip-row">
+                  <div class="chip">
+                    <span class="chip-dot"></span>
+                    <span>个人简介</span>
+                  </div>
+                  <div class="chip-badge">机械电子工程专业学生</div>
+                </div>
+
+                <div class="hero-title-group">
+                  <div class="hero-eyebrow">Portfolio · Dark Mode</div>
+                  <h1 class="hero-title">
+                    以工程思维，打造
+                    <span class="hero-title-gradient">更聪明的机械世界</span>
+                  </h1>
+                  <p class="hero-subtitle">
+                    我是
+                    <strong>机械电子工程专业学生</strong>
+                    ，对
+                    <strong>机械设计、运动控制与嵌入式开发</strong>
+                    有浓厚兴趣。喜欢把想法落地成实物，用结构与代码一起解决实际问题。
+                  </p>
+                </div>
+
+                <div class="hero-actions">
+                  <button class="btn-primary" onclick="scrollToSection('projects')">
+                    <span>●</span>
+                    立即浏览项目
+                  </button>
+                  <button class="btn-ghost" onclick="scrollToSection('contact')">
+                    <span class="btn-ghost-icon">✉</span>
+                    获取联系信息
+                  </button>
+                </div>
+
+                <div class="hero-meta">
+                  <div class="hero-meta-item">
+                    <span class="hero-meta-dot"></span>
+                    机械设计（SolidWorks / Inventor）
+                  </div>
+                  <div class="hero-meta-item">
+                    <span class="hero-meta-dot"></span>
+                    嵌入式控制（单片机 / Arduino）
+                  </div>
+                  <div class="hero-meta-item">
+                    <span class="hero-meta-dot"></span>
+                    自动化 & 小车项目实践
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 右侧：个人信息卡片 -->
+            <aside class="hero-avatar-card" aria-label="个人信息卡片">
+              <div class="avatar-banner" aria-hidden="true"></div>
+
+              <div class="avatar-row">
+                <div class="avatar">
+                  <div class="avatar-status">
+                    <span class="avatar-status-dot"></span>
+                    <span>学习中 · Open to ideas</span>
+                  </div>
+                </div>
+                <div class="avatar-info">
+                  <div class="avatar-name">你的名字</div>
+                  <div class="avatar-role">机械电子工程 / Mechatronics</div>
+                  <div class="avatar-tag-row">
+                    <span class="avatar-tag">二级减速器设计</span>
+                    <span class="avatar-tag">避障小车</span>
+                    <span class="avatar-tag">传感器应用</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="avatar-divider"></div>
+
+              <div class="avatar-meta-row">
+                <div class="avatar-meta-pill">
+                  <span class="avatar-meta-icon">⚙</span>
+                  <span>喜欢把抽象方案拆解为可执行步骤</span>
+                </div>
+                <div class="avatar-meta-pill">
+                  <span class="avatar-meta-icon">📐</span>
+                  <span>关注细节与实际可制造性</span>
+                </div>
+              </div>
+
+              <p class="avatar-footnote">
+                正在积累
+                <strong>项目经验</strong>
+                与
+                <strong>工程直觉</strong>
+                ，希望通过更多实践，把对机械与电子的热爱变成可见的作品。
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- 项目展示 -->
+      <section id="projects" class="section" aria-labelledby="projects-title">
+        <div class="container">
+          <header class="section-header">
+            <div class="section-title-group">
+              <div class="section-eyebrow">Projects</div>
+              <div class="section-title">
+                项目展示
+                <span class="section-title-pill">Mechanical · Embedded · Control</span>
+              </div>
+              <p class="section-desc">
+                这里是我在课内外完成的一些代表性项目，以
+                <strong>结构设计、传动方案、控制逻辑</strong>
+                为主，从草图到实现再到调试优化，都是一次次宝贵的工程实践。
+              </p>
+            </div>
+
+            <div class="section-filter-chips" aria-label="项目类型标签">
+              <div class="filter-chip filter-chip--active">
+                <span class="filter-dot"></span>
+                <span>全部项目</span>
+              </div>
+              <div class="filter-chip">
+                机械设计
+              </div>
+              <div class="filter-chip">
+                智能小车
+              </div>
+              <div class="filter-chip">
+                控制实验
+              </div>
+            </div>
+          </header>
+
+          <div class="projects-grid">
+            <!-- 项目 1：二级减速器设计 -->
+            <article class="project-card">
+              <div class="project-spot" aria-hidden="true"></div>
+              <div class="project-badge">
+                <span class="project-badge-icon">⚙</span>
+                <span>二级减速器设计</span>
+              </div>
+              <h2 class="project-title">二级齿轮减速器方案与结构设计</h2>
+              <div class="project-meta">
+                课程设计 · 机械设计基础 / CAD 建模 · 承载能力校核
+              </div>
+              <p class="project-desc">
+                以给定传动比与工作条件为约束，完成二级齿轮减速器的
+                <strong>传动方案确定、齿轮参数计算、轴和联轴器设计</strong>
+                ，并使用三维软件完成整机建模与装配。
+              </p>
+              <div class="project-tags">
+                <span class="project-tag">SolidWorks / Inventor</span>
+                <span class="project-tag">强度校核</span>
+                <span class="project-tag">装配与干涉检查</span>
+              </div>
+              <div class="project-footer">
+                <span>输出：完整装配图 + 零件图 + 设计说明书</span>
+                <div class="project-icons">
+                  <div class="project-icon" aria-hidden="true">3D</div>
+                  <div class="project-icon" aria-hidden="true">CAD</div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 项目 2：避障小车 -->
+            <article class="project-card">
+              <div class="project-spot" aria-hidden="true"></div>
+              <div class="project-badge">
+                <span class="project-badge-icon">🚗</span>
+                <span>避障小车</span>
+              </div>
+              <h2 class="project-title">超声波避障智能小车</h2>
+              <div class="project-meta">
+                课外项目 · 单片机控制 / 传感器融合 · 路径规划基础
+              </div>
+              <p class="project-desc">
+                使用
+                <strong>超声波传感器</strong>
+                采集距离信息，配合单片机进行
+                <strong>实时避障与转向控制</strong>
+                ，实现小车在复杂环境中的自动行驶与障碍规避。
+              </p>
+              <div class="project-tags">
+                <span class="project-tag">单片机 / Arduino</span>
+                <span class="project-tag">PWM 调速</span>
+                <span class="project-tag">超声波测距</span>
+              </div>
+              <div class="project-footer">
+                <span>亮点：稳定的避障逻辑与转弯策略</span>
+                <div class="project-icons">
+                  <div class="project-icon" aria-hidden="true">μC</div>
+                  <div class="project-icon" aria-hidden="true">I/O</div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 项目 3：可扩展示验平台 -->
+            <article class="project-card">
+              <div class="project-spot" aria-hidden="true"></div>
+              <div class="project-badge">
+                <span class="project-badge-icon">🔬</span>
+                <span>控制实验平台</span>
+              </div>
+              <h2 class="project-title">模块化机电综合实验平台</h2>
+              <div class="project-meta">
+                自主探索 · 结构模块化 / 控制算法验证
+              </div>
+              <p class="project-desc">
+                搭建一个可快速更换
+                <strong>传感器与执行机构</strong>
+                的小型实验平台，用于验证不同控制策略（如
+                <strong>PID、跟随控制</strong>
+                等），为后续课程设计和毕设做准备。
+              </p>
+              <div class="project-tags">
+                <span class="project-tag">模块化设计</span>
+                <span class="project-tag">传感器标定</span>
+                <span class="project-tag">控制算法调试</span>
+              </div>
+              <div class="project-footer">
+                <span>目标：让每一个想法，都能快速落地验证</span>
+                <div class="project-icons">
+                  <div class="project-icon" aria-hidden="true">PID</div>
+                  <div class="project-icon" aria-hidden="true">DEV</div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 联系信息 -->
+      <section id="contact" class="section" aria-labelledby="contact-title">
+        <div class="container">
+          <header class="section-header">
+            <div class="section-title-group">
+              <div class="section-eyebrow">Contact</div>
+              <h2 id="contact-title" class="section-title">
+                联系我
+                <span class="section-title-pill">欢迎交流想法与合作</span>
+              </h2>
+              <p class="section-desc">
+                如果你对我的项目感兴趣，或者有关于机械电子、课程设计、毕业设计方向的想法，欢迎随时联系我。
+                也非常期待来自学长学姐、老师或同学的建议。
+              </p>
+            </div>
+          </header>
+
+          <div class="projects-grid">
+            <article class="project-card" style="grid-column: span 2; max-width: 100%;">
+              <div class="project-badge">
+                <span class="project-badge-icon">✉</span>
+                <span>联系方式</span>
+              </div>
+              <h3 class="project-title">你可以在这里替换成自己的真实信息</h3>
+              <p class="project-desc">
+                下面是示例内容，直接在代码中将
+                <strong>邮箱、微信号等文本改成你的真实信息</strong>
+                即可。
+              </p>
+              <div class="project-tags">
+                <span class="project-tag">Email：yourname@example.com</span>
+                <span class="project-tag">微信：your-wechat-id</span>
+                <span class="project-tag">GitHub / 博客：链接自填</span>
+              </div>
+              <div class="project-footer">
+                <span>建议不要在公开页面透露过多隐私信息，可根据需要简化。</span>
+              </div>
+            </article>
+
+            <article class="project-card">
+              <div class="project-badge">
+                <span class="project-badge-icon">💡</span>
+                <span>小提示</span>
+              </div>
+              <h3 class="project-title">如何继续扩展这个主页？</h3>
+              <p class="project-desc">
+                你可以继续添加：获奖经历、课程项目、技能雷达图、时间轴式的学习历程等模块，让个人主页成为你大学四年的成长记录。
+              </p>
+              <div class="project-tags">
+                <span class="project-tag">持续更新</span>
+                <span class="project-tag">记录成长</span>
+                <span class="project-tag">展示自我</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-inner">
+          <div>© <span id="year"></span> 机械电子工程 · 个人主页</div>
+          <div class="footer-links">
+            <div class="footer-pill">
+              <span class="footer-dot"></span>
+              <span>深色模式 · 简洁大气</span>
+            </div>
+            <div class="footer-pill">
+              <span>Made with HTML &amp; CSS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    document.getElementById("year").textContent = new Date().getFullYear().toString();
+  </script>
+</body>
+</html>
